@@ -142,11 +142,11 @@ describe("parse", function()
     parse('limit(a)').limit.should.be.eql(-1);
   });
 
-  it("should set the limit to -1 if the specified limit value is a number less than 1", function()
+  it("should keep the specified limit value if it is a number less than 1", function()
   {
-    parse('limit(0)').limit.should.be.eql(-1);
+    parse('limit(0)').limit.should.be.eql(0);
     parse('limit(-1)').limit.should.be.eql(-1);
-    parse('limit(-15)').limit.should.be.eql(-1);
+    parse('limit(-15)').limit.should.be.eql(-15);
   });
 
   it("should set the skip to 0 if the specified skip value is not a number", function()
