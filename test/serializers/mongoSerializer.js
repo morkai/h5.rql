@@ -130,6 +130,25 @@ var tests = {
   '(a=1&b=2)&c=3': q({$and: [{a: 1}, {b: 2}], c: 3}),
   '(a=1&b=2)&(c=3&d=4)': q({$and: [{$and: [{a: 1}, {b: 2}]}, {$and: [{c: 3}, {d: 4}]}]}),
   'toString>1': q({toString: {$gt: 1}}),
+  '$where=foo': q(),
+  '%24where=foo': q(),
+  'eq(($where),foo)': q(),
+  '$where=re:foo': q(),
+  '$or=(1,2)&a=1': q({a: 1}),
+  '$text=in=(foo)': q({$text: {$in: ['foo']}}),
+  'a=1&$text=in=(foo)&$where=bar': q({a: 1, $text: {$in: ['foo']}}),
+  '$text.a=1': q(),
+  '$textSearch=1': q(),
+  'exists($where,true)': q(),
+  'mod($where,4,0)': q(),
+  'regex($where,foo,i)': q(),
+  'elemMatch($where,a=1)': q(),
+  'elemMatch(foo,$where=bar)': q(),
+  'elemMatch(foo,a=1,$where=bar)': q({foo: {$elemMatch: {a: 1}}}),
+  'not($where=foo)': q(),
+  'a=1|$where=foo': q({$or: [{a: 1}]}),
+  'a.$id=1': q({'a.$id': 1}),
+  'a=$where': q({a: '$where'}),
   'select(a,b,c)&sort(+a,-b)&limit(5,15)&a=1&b>10&(c>10|d<10)': {
     fields: {a: true, b: true, c: true},
     sort: {a: 1, b: -1},
@@ -188,6 +207,31 @@ describe("mongoSerializer", function()
     });
 
     actualObject.should.be.eql(expectedObject);
+  });
+
+  it("should ignore properties starting with $ (except $text) regardless of the options", function()
+  {
+    var query = parse('$where=foo&a=1');
+    var expectedObject = q({a: 1});
+
+    [
+      {allowWhere: true},
+      {whitelist: ['a', '$where']},
+      {blacklist: ['b']},
+      {isPropertyAllowed: function() { return true; }}
+    ].forEach(function(options)
+    {
+      mongoSerializer.fromQuery(query, options).should.be.eql(expectedObject);
+    });
+  });
+
+  it("should ignore $text if it is not allowed by the options", function()
+  {
+    var query = parse('$text=in=(foo)&a=1');
+    var expectedObject = q({a: 1});
+
+    mongoSerializer.fromQuery(query, {whitelist: ['a']}).should.be.eql(expectedObject);
+    mongoSerializer.fromQuery(query, {blacklist: ['$text']}).should.be.eql(expectedObject);
   });
 
   it("should use hasOwnProperty() while looping over object properties", function()
