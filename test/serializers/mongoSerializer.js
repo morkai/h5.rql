@@ -72,7 +72,10 @@ var tests = {
   'not(a(),b(c,d))': q(),
   'not(a=1,a>10,a<20)': q({a: {$ne: 1, $not: {$gt: 10, $lt: 20}}}),
   'not(a=1,a>10)&not(b=1,b>10)': q({a: {$ne: 1, $not: {$gt: 10}}, b: {$ne: 1, $not: {$gt: 10}}}),
-  'not(a=1,a>10)&not(a=5,a<-7)': q({a: {$ne: 5, $not: {$lt: -7}}}),
+  'not(a=1,a>10)&not(a=5,a<-7)': q({
+    a: {$ne: 1, $not: {$gt: 10}},
+    $and: [{a: {$ne: 5, $not: {$lt: -7}}}]
+  }),
   'a=re:simple': q({a: /simple/}),
   'exists(qty,true)&nin(qty,(5,15))': q({qty: {$exists: true, $nin: [5, 15]}}),
   'qty=exists=1': q(),
@@ -103,6 +106,30 @@ var tests = {
   'elemMatch(foo,a=1,(b=0|b>10))': q({foo: {$elemMatch: {a: 1, $or: [{b: 0}, {b: {$gt: 10}}]}}}),
   'elemMatch((a,b,c),a=1,b=2)': q({'a.b.c': {$elemMatch: {a: 1, b: 2}}}),
   'elemMatch(foo,bar,baz)': q(),
+  'elemMatch(foo,a=1,a!=2)': q({foo: {$elemMatch: {a: 1, $and: [{a: {$ne: 2}}]}}}),
+  'elemMatch(foo,(a=1|b=2),(c=3|d=4))': q({foo: {$elemMatch: {
+    $or: [{a: 1}, {b: 2}],
+    $and: [{$or: [{c: 3}, {d: 4}]}]
+  }}}),
+  'a>1&a<5&b=2': q({a: {$gt: 1, $lt: 5}, b: 2}),
+  'a=1&a=1': q({a: 1}),
+  'a>1&a>1': q({a: {$gt: 1}}),
+  'a=1&a=2': q({a: 1, $and: [{a: 2}]}),
+  'a=1&a=2&a=3': q({a: 1, $and: [{a: 2}, {a: 3}]}),
+  'a=1&a!=2': q({a: 1, $and: [{a: {$ne: 2}}]}),
+  'a!=2&a=1': q({a: {$ne: 2}, $and: [{a: 1}]}),
+  'a=1&a=in=(2,3)': q({a: 1, $and: [{a: {$in: [2, 3]}}]}),
+  'a=null&a!=1': q({a: null, $and: [{a: {$ne: 1}}]}),
+  'a=re:simple&a!=1': q({a: /simple/, $and: [{a: {$ne: 1}}]}),
+  'a!=1&a!=2': q({a: {$ne: 1}, $and: [{a: {$ne: 2}}]}),
+  'a>1&a>5&a<9': q({a: {$gt: 1, $lt: 9}, $and: [{a: {$gt: 5}}]}),
+  'regex(a,x)&regex(a,y,i)': q({a: {$regex: 'x'}, $and: [{a: {$regex: 'y', $options: 'i'}}]}),
+  'regex(a,x)&regex(a,x,i)': q({a: {$regex: 'x'}, $and: [{a: {$regex: 'x', $options: 'i'}}]}),
+  '(a=1|b=2)&(c=3|d=4)': q({$or: [{a: 1}, {b: 2}], $and: [{$or: [{c: 3}, {d: 4}]}]}),
+  'nor(a=1)&nor(b=2)': q({$nor: [{a: 1}], $and: [{$nor: [{b: 2}]}]}),
+  '(a=1&b=2)&c=3': q({$and: [{a: 1}, {b: 2}], c: 3}),
+  '(a=1&b=2)&(c=3&d=4)': q({$and: [{$and: [{a: 1}, {b: 2}]}, {$and: [{c: 3}, {d: 4}]}]}),
+  'toString>1': q({toString: {$gt: 1}}),
   'select(a,b,c)&sort(+a,-b)&limit(5,15)&a=1&b>10&(c>10|d<10)': {
     fields: {a: true, b: true, c: true},
     sort: {a: 1, b: -1},
@@ -187,6 +214,34 @@ describe("mongoSerializer", function()
     actualObject.should.be.eql(expectedObject);
 
     delete Object.prototype.__TEST__;
+  });
+
+  it("should not compact the top-level and() if compactAnd is disabled", function()
+  {
+    mongoSerializer.fromQuery(parse('a=1&a!=2'), {compactAnd: false}).should.be.eql(q({
+      $and: [{a: 1}, {a: {$ne: 2}}]
+    }));
+  });
+
+  it("should allow hasOwnProperty as a property name", function()
+  {
+    var selector = mongoSerializer.fromQuery(parse('hasOwnProperty=1&b=2&b=3')).selector;
+
+    JSON.stringify(selector).should.be.eql('{"hasOwnProperty":1,"b":2,"$and":[{"b":3}]}');
+  });
+
+  it("should not modify values from the source query", function()
+  {
+    var value = {$gt: 1};
+    var query = new Query();
+
+    query.selector = {name: 'and', args: [
+      {name: 'eq', args: ['a', value]},
+      {name: 'lt', args: ['a', 5]}
+    ]};
+
+    mongoSerializer.fromQuery(query).selector.should.be.eql({a: {$gt: 1, $lt: 5}});
+    value.should.be.eql({$gt: 1});
   });
 
   it("should ignore not allowed properties", function()
