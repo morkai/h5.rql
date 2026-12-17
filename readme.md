@@ -2,8 +2,6 @@
 
 Resource Query Language (RQL) parser for node.js and the browser.
 
-[![Build Status](https://travis-ci.org/morkai/h5.rql.png?branch=master)](https://travis-ci.org/morkai/h5.rql)
-
 ## TODO
 
   - Readme

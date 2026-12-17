@@ -1,14 +1,10 @@
-/*jshint maxlen:999*/
-/*global describe:false,it:false*/
-
 'use strict';
 
 require('should');
 
-var LIB_DIR = process.env.LIB_FOR_TESTS_DIR || '../../lib';
-var mongoSerializer = require(LIB_DIR + '/serializers/mongoSerializer');
-var parse = require(LIB_DIR).parse;
-var Query = require(LIB_DIR + '/Query');
+var mongoSerializer = require('../../lib/serializers/mongoSerializer');
+var parse = require('../../lib').parse;
+var Query = require('../../lib/Query');
 
 function q()
 {
@@ -236,6 +232,7 @@ describe("mongoSerializer", function()
 
   it("should use hasOwnProperty() while looping over object properties", function()
   {
+    // eslint-disable-next-line no-extend-native
     Object.prototype.__TEST__ = '__TEST__';
 
     var query = parse('select(a,b,c)&a=1&b=in=(1,2,3)&(c=d|(c>0&c<10))');
@@ -272,6 +269,10 @@ describe("mongoSerializer", function()
     var selector = mongoSerializer.fromQuery(parse('hasOwnProperty=1&b=2&b=3')).selector;
 
     JSON.stringify(selector).should.be.eql('{"hasOwnProperty":1,"b":2,"$and":[{"b":3}]}');
+
+    selector = mongoSerializer.fromQuery(parse('not(hasOwnProperty=1,b=2)')).selector;
+
+    JSON.stringify(selector).should.be.eql('{"hasOwnProperty":{"$ne":1},"b":{"$ne":2}}');
   });
 
   it("should not modify values from the source query", function()

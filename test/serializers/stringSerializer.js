@@ -1,15 +1,11 @@
-/*jshint maxlen:999*/
-/*global describe:false,it:false*/
-
 'use strict';
 
 require('should');
 
-var LIB_DIR = process.env.LIB_FOR_TESTS_DIR || '../../lib';
-var stringSerializer = require(LIB_DIR + '/serializers/stringSerializer');
-var valueConverters = require(LIB_DIR + '/valueConverters');
-var parse = require(LIB_DIR).parse;
-var Query = require(LIB_DIR + '/Query');
+var stringSerializer = require('../../lib/serializers/stringSerializer');
+var valueConverters = require('../../lib/valueConverters');
+var parse = require('../../lib').parse;
+var Query = require('../../lib/Query');
 
 function getTime(dateString)
 {

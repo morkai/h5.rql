@@ -7,29 +7,32 @@
   "homepage": "https://github.com/morkai/h5.rql",
   "author": {
     "name": "Łukasz Walukiewicz",
-    "email": "lukasz@walukiewicz.eu",
-    "url": "http://lukasz.walukiewicz.eu/"
+    "email": "lukasz@walukiewicz.pl",
+    "url": "https://lukasz.walukiewicz.pl/"
   },
   "bugs": "https://github.com/morkai/h5.rql/issues",
   "repository": {
     "type": "git",
-    "url":  "http://github.com/morkai/h5.rql.git"
+    "url":  "https://github.com/morkai/h5.rql.git"
   },
-  "engine": ["node ~0.10.33"],
-  "main": "./lib/index",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "main": "./lib/index.js",
   "devDependencies": {
-    "requirejs": "~2.1.15",
-    "should": "~4.3.0",
-    "grunt": "~0.4.5",
-    "grunt-cli": "~0.1.13",
-    "grunt-contrib-clean": "~0.6.0",
-    "grunt-contrib-jshint": "~0.10.0",
-    "grunt-simple-mocha": "~0.4.0",
-    "grunt-istanbul": "~0.4.0",
-    "grunt-env": "~0.4.2"
+    "requirejs": "~2.3.8",
+    "should": "~13.2.3",
+    "grunt": "~1.6.3",
+    "grunt-cli": "~1.5.0",
+    "grunt-contrib-clean": "~2.0.1",
+    "grunt-simple-mocha": "~0.4.1",
+    "mocha": "~12.0.3",
+    "c8": "~12.0.0",
+    "oxlint": "~1.97.0"
   },
   "scripts": {
-    "test": "grunt",
-    "amd": "r.js -convert lib/ build/lib-amd/h5.rql/"
+    "lint": "oxlint lib test",
+    "test": "npm run lint && c8 grunt",
+    "amd": "r_js -convert lib/ build/lib-amd/h5.rql/"
   }
 }

@@ -1,13 +1,9 @@
-/*jshint maxlen:999,maxstatements:999*/
-/*global describe:false,it:false*/
-
 'use strict';
 
-require('should');
+var should = require('should');
 
-var LIB_DIR = process.env.LIB_FOR_TESTS_DIR || '../lib';
-var Parser = require(LIB_DIR + '/Parser');
-var valueConverters = require(LIB_DIR + '/valueConverters');
+var Parser = require('../lib/Parser');
+var valueConverters = require('../lib/valueConverters');
 
 var allTests = {
   "arrays": [
@@ -194,11 +190,16 @@ var allTests = {
 
 if (typeof RegExp.prototype.toJSON !== 'function')
 {
+  // eslint-disable-next-line no-extend-native
   RegExp.prototype.toJSON = function() { return this.toString(); };
 }
 
 describe("Parser", function()
 {
+  // The parser creates instances of Term, but the expected terms are plain objects
+  before(function() { should.config.checkProtoEql = false; });
+  after(function() { should.config.checkProtoEql = true; });
+
   it("should use the specified instance of Parser.Options", function()
   {
     var options = new Parser.Options({allowEmptyValues: true});

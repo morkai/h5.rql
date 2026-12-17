@@ -1,11 +1,8 @@
-/*jshint maxlen:999*/
-/*global describe:false,it:false*/
-
 'use strict';
 
 require('should');
 
-var Query = require((process.env.LIB_FOR_TESTS_DIR || '../lib') + '/Query');
+var Query = require('../lib/Query');
 
 describe("Query", function()
 {
@@ -62,7 +59,7 @@ describe("Query", function()
         }
       };
 
-      new Query.fromObject(queryObj).toString({doubleEncode: true}).should.be.eql('test=%2528%255E.%255E%2529');
+      Query.fromObject(queryObj).toString({doubleEncode: true}).should.be.eql('test=%2528%255E.%255E%2529');
     });
   });
 

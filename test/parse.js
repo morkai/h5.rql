@@ -1,14 +1,10 @@
-/*jshint maxlen:999,maxstatements:999*/
-/*global describe:false,it:false,beforeEach:false*/
-
 'use strict';
 
 require('should');
 
-var LIB_DIR = process.env.LIB_FOR_TESTS_DIR || '../lib';
-var rql = require(LIB_DIR);
+var rql = require('../lib');
 var parse = rql.parse;
-var Query = require(LIB_DIR + '/Query');
+var Query = require('../lib/Query');
 
 describe("parse", function()
 {

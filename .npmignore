@@ -1,10 +1,12 @@
+.claude/
 .idea/
 build/
 example/
 node_modules/
 test/
+.c8rc.json
 .gitignore
 .npmignore
-.jshintrc
-.travis.yml
+.oxlintrc.json
+AGENTS.md
 Gruntfile.js
