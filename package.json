@@ -1,6 +1,6 @@
 {
   "name": "h5.rql",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Resource Query Language (RQL) parser for browser and node.js.",
   "keywords": ["h5", "rql", "query", "language", "parser"],
   "license": "MIT",
