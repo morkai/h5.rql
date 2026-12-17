@@ -1,11 +1,11 @@
 'use strict';
 
-var should = require('should');
+const should = require('should');
 
-var Parser = require('../lib/Parser');
-var valueConverters = require('../lib/valueConverters');
+const Parser = require('../lib/Parser');
+const valueConverters = require('../lib/valueConverters');
 
-var allTests = {
+const allTests = {
   "arrays": [
     {"a": {name: "and", args: ["a"]}},
     {"(a)": {name: "and", args: [["a"]]}},
@@ -194,16 +194,16 @@ if (typeof RegExp.prototype.toJSON !== 'function')
   RegExp.prototype.toJSON = function() { return this.toString(); };
 }
 
-describe("Parser", function()
+describe("Parser", () =>
 {
   // The parser creates instances of Term, but the expected terms are plain objects
-  before(function() { should.config.checkProtoEql = false; });
-  after(function() { should.config.checkProtoEql = true; });
+  before(() => { should.config.checkProtoEql = false; });
+  after(() => { should.config.checkProtoEql = true; });
 
-  it("should use the specified instance of Parser.Options", function()
+  it("should use the specified instance of Parser.Options", () =>
   {
-    var options = new Parser.Options({allowEmptyValues: true});
-    var parser = new Parser(options);
+    const options = new Parser.Options({allowEmptyValues: true});
+    const parser = new Parser(options);
 
     parser.parse('a,,b').should.be.eql({
       name: 'and',
@@ -211,9 +211,9 @@ describe("Parser", function()
     });
   });
 
-  it("should have proper default options", function()
+  it("should have proper default options", () =>
   {
-    var options = new Parser.Options();
+    const options = new Parser.Options();
 
     options.jsonQueryCompatible.should.be.eql(false);
     options.fiqlCompatible.should.be.eql(true);
@@ -224,49 +224,49 @@ describe("Parser", function()
     options.emptyValue.should.be.eql('');
   });
 
-  it("should use the specified options", function()
+  it("should use the specified options", () =>
   {
-    var expectedOptions = {
+    const expectedOptions = {
       jsonQueryCompatible: true,
       fiqlCompatible: false,
       allowSlashedArrays: true,
       allowEmptyValues: true,
-      defaultValueConverter: function(val) { return val; },
+      defaultValueConverter: val => val,
       specialTerms: ['a', 'b', 'c'],
       emptyValue: 'EMPTY_VALUE'
     };
-    var actualOptions = new Parser.Options(expectedOptions);
+    const actualOptions = new Parser.Options(expectedOptions);
 
-    Object.keys(expectedOptions).forEach(function(option)
+    Object.keys(expectedOptions).forEach(option =>
     {
       actualOptions[option].should.be.equal(expectedOptions[option]);
     });
   });
 
-  describe("parse", function()
+  describe("parse", () =>
   {
-    Object.keys(allTests).forEach(function(group)
+    Object.keys(allTests).forEach(group =>
     {
-      var tests = allTests[group];
+      const tests = allTests[group];
 
-      describe(group, function()
+      describe(group, () =>
       {
-        tests.forEach(function(test)
+        tests.forEach(test =>
         {
-          var parser = new Parser({
+          const parser = new Parser({
             allowSlashedArrays: true,
             jsonQueryCompatible: true
           });
 
-          var input = Object.keys(test)[0];
-          var expected = test[input];
+          const input = Object.keys(test)[0];
+          let expected = test[input];
 
           if (typeof expected === 'string')
           {
             expected = parser.parse(expected);
           }
 
-          it(input, function()
+          it(input, () =>
           {
             if (expected === Error)
             {
@@ -281,9 +281,9 @@ describe("Parser", function()
       });
     });
 
-    it("should use empty string as a default empty value", function()
+    it("should use empty string as a default empty value", () =>
     {
-      var parser = new Parser({
+      const parser = new Parser({
         allowEmptyValues: true
       });
 
@@ -293,11 +293,11 @@ describe("Parser", function()
       });
     });
 
-    it("should use the specified empty value", function()
+    it("should use the specified empty value", () =>
     {
-      var emptyValue = 'EMPTY_VALUE';
+      const emptyValue = 'EMPTY_VALUE';
 
-      var parser = new Parser({
+      const parser = new Parser({
         allowEmptyValues: true,
         emptyValue: emptyValue
       });
@@ -308,9 +308,9 @@ describe("Parser", function()
       });
     });
 
-    it("should remove the top and() term if its only argument is an and() term", function()
+    it("should remove the top and() term if its only argument is an and() term", () =>
     {
-      var parser = new Parser();
+      const parser = new Parser();
 
       parser.parse("and(a,b,c)").should.be.eql({
         name: 'and',
@@ -318,9 +318,9 @@ describe("Parser", function()
       });
     });
 
-    it("should throw if FIQL is used but fiqlCompatible option is disabled", function()
+    it("should throw if FIQL is used but fiqlCompatible option is disabled", () =>
     {
-      var parser = new Parser({
+      const parser = new Parser({
         fiqlCompatible: false
       });
 

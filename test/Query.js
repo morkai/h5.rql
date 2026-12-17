@@ -2,27 +2,27 @@
 
 require('should');
 
-var Query = require('../lib/Query');
+const Query = require('../lib/Query');
 
-describe("Query", function()
+describe("Query", () =>
 {
-  describe("fromObject", function()
+  describe("fromObject", () =>
   {
-    it("should return the specified object if it is an instance of Query", function()
+    it("should return the specified object if it is an instance of Query", () =>
     {
-      var query = new Query();
+      const query = new Query();
 
       Query.fromObject(query).should.be.equal(query);
     });
 
-    it("should return an empty Query if no object is specified", function()
+    it("should return an empty Query if no object is specified", () =>
     {
       Query.fromObject(null).should.be.eql(new Query());
     });
 
-    it("should copy the specified properties", function()
+    it("should copy the specified properties", () =>
     {
-      var queryObj = {
+      const queryObj = {
         selector: {name: 'and', args: [{name: 'eq', args: ['a', '1']}]},
         fields: {a: true},
         sort: {a: -1},
@@ -30,7 +30,7 @@ describe("Query", function()
         limit: 10
       };
 
-      var expected = new Query();
+      const expected = new Query();
       expected.selector = queryObj.selector;
       expected.fields = queryObj.fields;
       expected.sort = queryObj.sort;
@@ -41,16 +41,16 @@ describe("Query", function()
     });
   });
 
-  describe("toString", function()
+  describe("toString", () =>
   {
-    it("should return a string", function()
+    it("should return a string", () =>
     {
       new Query().toString().should.be.type('string');
     });
 
-    it("should pass the specified options to the serializer", function()
+    it("should pass the specified options to the serializer", () =>
     {
-      var queryObj = {
+      const queryObj = {
         selector: {
           name: 'and',
           args: [
@@ -63,36 +63,36 @@ describe("Query", function()
     });
   });
 
-  describe("isEmpty", function()
+  describe("isEmpty", () =>
   {
-    it("should return false if the skip property is not 0", function()
+    it("should return false if the skip property is not 0", () =>
     {
       Query.fromObject({skip: 10}).isEmpty().should.be.equal(false);
     });
 
-    it("should return false if the limit property is not -1", function()
+    it("should return false if the limit property is not -1", () =>
     {
       Query.fromObject({limit: 10}).isEmpty().should.be.equal(false);
     });
 
-    it("should return false if the fields object is not empty", function()
+    it("should return false if the fields object is not empty", () =>
     {
       Query.fromObject({fields: {a: true}}).isEmpty().should.be.equal(false);
     });
 
-    it("should return false if the sort object is not empty", function()
+    it("should return false if the sort object is not empty", () =>
     {
       Query.fromObject({sort: {a: -1}}).isEmpty().should.be.equal(false);
     });
 
-    it("should return false if the root selector Term has any args", function()
+    it("should return false if the root selector Term has any args", () =>
     {
       Query.fromObject(
         {selector: {name: 'and', args: [{name: 'eq', args: ['a', 1]}]}}
       ).isEmpty().should.be.equal(false);
     });
 
-    it("should return true if the Query is empty", function()
+    it("should return true if the Query is empty", () =>
     {
       new Query().isEmpty().should.be.equal(true);
     });

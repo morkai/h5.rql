@@ -2,13 +2,13 @@
 
 require('should');
 
-var mongoSerializer = require('../../lib/serializers/mongoSerializer');
-var parse = require('../../lib').parse;
-var Query = require('../../lib/Query');
+const mongoSerializer = require('../../lib/serializers/mongoSerializer');
+const parse = require('../../lib').parse;
+const Query = require('../../lib/Query');
 
 function q()
 {
-  var mongoQuery = {
+  const mongoQuery = {
     selector: {},
     fields: {},
     sort: {},
@@ -22,7 +22,7 @@ function q()
   }
   else
   {
-    for (var i = 0; i < arguments.length; i += 2)
+    for (let i = 0; i < arguments.length; i += 2)
     {
       mongoQuery[arguments[i]] = arguments[i + 1];
     }
@@ -31,7 +31,7 @@ function q()
   return mongoQuery;
 }
 
-var tests = {
+const tests = {
   'a': q(),
   'a(one,2,three)': q(),
   'a&b&c': q(),
@@ -154,26 +154,26 @@ var tests = {
   }
 };
 
-describe("mongoSerializer", function()
+describe("mongoSerializer", () =>
 {
-  it("should export Options", function()
+  it("should export Options", () =>
   {
     mongoSerializer.fromQuery.should.have.property('Options').and.be.type('function');
   });
 
-  it("should use the specified Options instance", function()
+  it("should use the specified Options instance", () =>
   {
-    var options = new mongoSerializer.fromQuery.Options({
-      isPropertyAllowed: function() { return false; }
+    const options = new mongoSerializer.fromQuery.Options({
+      isPropertyAllowed: () => false
     });
-    var mongoQuery = mongoSerializer.fromQuery(parse('quas=1&wex=2&exort=3'), options);
+    const mongoQuery = mongoSerializer.fromQuery(parse('quas=1&wex=2&exort=3'), options);
 
     Object.keys(mongoQuery.selector).should.be.eql([]);
   });
 
-  it("should return an object with selector, fields, sort, limit and skip properties", function()
+  it("should return an object with selector, fields, sort, limit and skip properties", () =>
   {
-    var mongoQuery = mongoSerializer.fromQuery(new Query());
+    const mongoQuery = mongoSerializer.fromQuery(new Query());
 
     mongoQuery.should.have.property('selector').and.be.type('object');
     mongoQuery.should.have.property('fields').and.be.type('object');
@@ -182,22 +182,22 @@ describe("mongoSerializer", function()
     mongoQuery.should.have.property('skip').and.be.type('number');
   });
 
-  Object.keys(tests).forEach(function(input)
+  Object.keys(tests).forEach(input =>
   {
-    var query = parse(input);
-    var expectedObject = tests[input];
+    const query = parse(input);
+    const expectedObject = tests[input];
 
-    it("should serialize from " + input, function()
+    it(`should serialize from ${input}`, () =>
     {
       mongoSerializer.fromQuery(query).should.be.eql(expectedObject);
     });
   });
 
-  it("should allow $where if specified in options", function()
+  it("should allow $where if specified in options", () =>
   {
-    var query = parse('where(this.credits%20%3D%3D%20this.debits)');
-    var expectedObject = q({$where: 'this.credits == this.debits'});
-    var actualObject= mongoSerializer.fromQuery(query, {
+    const query = parse('where(this.credits%20%3D%3D%20this.debits)');
+    const expectedObject = q({$where: 'this.credits == this.debits'});
+    const actualObject= mongoSerializer.fromQuery(query, {
       compactAnd: true,
       allowWhere: true
     });
@@ -205,38 +205,38 @@ describe("mongoSerializer", function()
     actualObject.should.be.eql(expectedObject);
   });
 
-  it("should ignore properties starting with $ (except $text) regardless of the options", function()
+  it("should ignore properties starting with $ (except $text) regardless of the options", () =>
   {
-    var query = parse('$where=foo&a=1');
-    var expectedObject = q({a: 1});
+    const query = parse('$where=foo&a=1');
+    const expectedObject = q({a: 1});
 
     [
       {allowWhere: true},
       {whitelist: ['a', '$where']},
       {blacklist: ['b']},
-      {isPropertyAllowed: function() { return true; }}
-    ].forEach(function(options)
+      {isPropertyAllowed: () => true}
+    ].forEach(options =>
     {
       mongoSerializer.fromQuery(query, options).should.be.eql(expectedObject);
     });
   });
 
-  it("should ignore $text if it is not allowed by the options", function()
+  it("should ignore $text if it is not allowed by the options", () =>
   {
-    var query = parse('$text=in=(foo)&a=1');
-    var expectedObject = q({a: 1});
+    const query = parse('$text=in=(foo)&a=1');
+    const expectedObject = q({a: 1});
 
     mongoSerializer.fromQuery(query, {whitelist: ['a']}).should.be.eql(expectedObject);
     mongoSerializer.fromQuery(query, {blacklist: ['$text']}).should.be.eql(expectedObject);
   });
 
-  it("should use hasOwnProperty() while looping over object properties", function()
+  it("should use hasOwnProperty() while looping over object properties", () =>
   {
     // eslint-disable-next-line no-extend-native
     Object.prototype.__TEST__ = '__TEST__';
 
-    var query = parse('select(a,b,c)&a=1&b=in=(1,2,3)&(c=d|(c>0&c<10))');
-    var expectedObject = q(
+    const query = parse('select(a,b,c)&a=1&b=in=(1,2,3)&(c=d|(c>0&c<10))');
+    const expectedObject = q(
       'fields', {a: true, b: true, c: true},
       'selector', {
         a: 1,
@@ -250,23 +250,23 @@ describe("mongoSerializer", function()
         ]
       }
     );
-    var actualObject = mongoSerializer.fromQuery(query);
+    const actualObject = mongoSerializer.fromQuery(query);
 
     actualObject.should.be.eql(expectedObject);
 
     delete Object.prototype.__TEST__;
   });
 
-  it("should not compact the top-level and() if compactAnd is disabled", function()
+  it("should not compact the top-level and() if compactAnd is disabled", () =>
   {
     mongoSerializer.fromQuery(parse('a=1&a!=2'), {compactAnd: false}).should.be.eql(q({
       $and: [{a: 1}, {a: {$ne: 2}}]
     }));
   });
 
-  it("should allow hasOwnProperty as a property name", function()
+  it("should allow hasOwnProperty as a property name", () =>
   {
-    var selector = mongoSerializer.fromQuery(parse('hasOwnProperty=1&b=2&b=3')).selector;
+    let selector = mongoSerializer.fromQuery(parse('hasOwnProperty=1&b=2&b=3')).selector;
 
     JSON.stringify(selector).should.be.eql('{"hasOwnProperty":1,"b":2,"$and":[{"b":3}]}');
 
@@ -275,10 +275,10 @@ describe("mongoSerializer", function()
     JSON.stringify(selector).should.be.eql('{"hasOwnProperty":{"$ne":1},"b":{"$ne":2}}');
   });
 
-  it("should not modify values from the source query", function()
+  it("should not modify values from the source query", () =>
   {
-    var value = {$gt: 1};
-    var query = new Query();
+    const value = {$gt: 1};
+    const query = new Query();
 
     query.selector = {name: 'and', args: [
       {name: 'eq', args: ['a', value]},
@@ -289,18 +289,18 @@ describe("mongoSerializer", function()
     value.should.be.eql({$gt: 1});
   });
 
-  it("should ignore not allowed properties", function()
+  it("should ignore not allowed properties", () =>
   {
-    var query = parse('a=1&_a=1&b>10&_b>10&(c=1|_c=1|size(d,10)|size(_d,10))&regex(e,simple)&regex(_e,simple)&elemMatch(f,a=1)&elemMatch(_f,a=1)');
-    var expectedObject = q({
+    const query = parse('a=1&_a=1&b>10&_b>10&(c=1|_c=1|size(d,10)|size(_d,10))&regex(e,simple)&regex(_e,simple)&elemMatch(f,a=1)&elemMatch(_f,a=1)');
+    const expectedObject = q({
       a: 1,
       b: {$gt: 10},
       $or: [{c: 1}, {d: {$size: 10}}],
       e: {$regex: 'simple'},
       f: {$elemMatch: {a: 1}}
     });
-    var actualObject = mongoSerializer.fromQuery(query, {
-      isPropertyAllowed: function(property)
+    const actualObject = mongoSerializer.fromQuery(query, {
+      isPropertyAllowed: property =>
       {
         return property[0] !== '_';
       }
@@ -309,34 +309,34 @@ describe("mongoSerializer", function()
     actualObject.should.be.eql(expectedObject);
   });
 
-  it('should ignore properties not on the whitelist', function()
+  it('should ignore properties not on the whitelist', () =>
   {
-    var query = parse('a=1&_a=1&b>10&_b>10&(c=1|_c=1|size(d,10)|size(_d,10))&regex(e,simple)&regex(_e,simple)&elemMatch(f,a=1)&elemMatch(_f,a=1)');
-    var expectedObject = q({
+    const query = parse('a=1&_a=1&b>10&_b>10&(c=1|_c=1|size(d,10)|size(_d,10))&regex(e,simple)&regex(_e,simple)&elemMatch(f,a=1)&elemMatch(_f,a=1)');
+    const expectedObject = q({
       a: 1,
       _a: 1,
       $or: [{c: 1}, {d: {$size: 10}}],
       e: {$regex: 'simple'},
       f: {$elemMatch: {a: 1}}
     });
-    var actualObject = mongoSerializer.fromQuery(query, {
+    const actualObject = mongoSerializer.fromQuery(query, {
       whitelist: ['a', '_a', 'c', 'd', 'e', 'f']
     });
 
     actualObject.should.be.eql(expectedObject);
   });
 
-  it('should ignore properties on the blacklist', function()
+  it('should ignore properties on the blacklist', () =>
   {
-    var query = parse('a=1&_a=1&b>10&_b>10&(c=1|_c=1|size(d,10)|size(_d,10))&regex(e,simple)&regex(_e,simple)&elemMatch(f,a=1)&elemMatch(_f,a=1)');
-    var expectedObject = q({
+    const query = parse('a=1&_a=1&b>10&_b>10&(c=1|_c=1|size(d,10)|size(_d,10))&regex(e,simple)&regex(_e,simple)&elemMatch(f,a=1)&elemMatch(_f,a=1)');
+    const expectedObject = q({
       a: 1,
       _a: 1,
       $or: [{c: 1}, {d: {$size: 10}}],
       e: {$regex: 'simple'},
       f: {$elemMatch: {a: 1}}
     });
-    var actualObject = mongoSerializer.fromQuery(query, {
+    const actualObject = mongoSerializer.fromQuery(query, {
       blacklist: ['b', '_b', '_c', '_d', '_e', '_f']
     });
 

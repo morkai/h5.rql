@@ -2,17 +2,17 @@
 
 require('should');
 
-var stringSerializer = require('../../lib/serializers/stringSerializer');
-var valueConverters = require('../../lib/valueConverters');
-var parse = require('../../lib').parse;
-var Query = require('../../lib/Query');
+const stringSerializer = require('../../lib/serializers/stringSerializer');
+const valueConverters = require('../../lib/valueConverters');
+const parse = require('../../lib').parse;
+const Query = require('../../lib/Query');
 
 function getTime(dateString)
 {
   return new Date(dateString).getTime();
 }
 
-var tests = {
+const tests = {
   'a': 1,
   'a()': 1,
   'a(1)': 1,
@@ -79,11 +79,11 @@ var tests = {
   'a(isodate:2012)': 'a(epoch:1325376000000)',
   'a(isodate:2012-12-22)': 'a(epoch:1356134400000)',
   'a(isodate:2012-12-22T18%3A48%3A00Z)': 'a(epoch:1356202080000)',
-  'a(date:2012)': 'a(epoch:' + getTime('2012') + ')',
-  'a(date:2012-12-22)': 'a(epoch:' + getTime('2012-12-22') + ')',
+  'a(date:2012)': `a(epoch:${getTime('2012')})`,
+  'a(date:2012-12-22)': `a(epoch:${getTime('2012-12-22')})`,
   'a(date:2012-12-22T18%3A48%3A00Z)': 'a(epoch:1356202080000)',
-  'a(date:Dec%2025%2C%201995)': 'a(epoch:' + getTime('Dec 25 1995') + ')',
-  'a(date:Mon%2C%2025%20Dec%201995%2013%3A30%3A00%20GMT%2B0430)': 'a(epoch:' + getTime('Mon, 25 Dec 1995 13:30:00 GMT+0430') + ')',
+  'a(date:Dec%2025%2C%201995)': `a(epoch:${getTime('Dec 25 1995')})`,
+  'a(date:Mon%2C%2025%20Dec%201995%2013%3A30%3A00%20GMT%2B0430)': `a(epoch:${getTime('Mon, 25 Dec 1995 13:30:00 GMT+0430')})`,
   'a(re:simple)': 1,
   'a(re:%5Efoo%2Bba%28r%7Cz%29%24)': 1,
   'a(re:%2Fsimple%2F)': 'a(re:simple)',
@@ -111,89 +111,89 @@ var tests = {
   'a=~&b=!&c=\'': 1
 };
 
-describe("stringSerializer", function()
+describe("stringSerializer", () =>
 {
-  it("should return a string", function()
+  it("should return a string", () =>
   {
     stringSerializer.fromQuery(new Query()).should.be.type('string');
   });
 
-  Object.keys(tests).forEach(function(input)
+  Object.keys(tests).forEach(input =>
   {
-    var query = parse(input);
-    var expectedString = tests[input];
+    const query = parse(input);
+    let expectedString = tests[input];
 
     if (expectedString === 1)
     {
       expectedString = input;
     }
 
-    it("should serialize to " + expectedString, function()
+    it(`should serialize to ${expectedString}`, () =>
     {
       stringSerializer.fromQuery(query).should.be.equal(expectedString);
     });
   });
 
-  it("should serialize the custom value converter object", function()
+  it("should serialize the custom value converter object", () =>
   {
-    function Foo(value)
+    class Foo
     {
-      this.value = value;
+      constructor(value)
+      {
+        this.value = value;
+      }
+
+      toString()
+      {
+        return this.value.toUpperCase();
+      }
     }
 
-    Foo.prototype.toString = function()
-    {
-      return this.value.toUpperCase();
-    };
+    valueConverters.foo = value => new Foo(value);
 
-    valueConverters.foo = function(value)
-    {
-      return new Foo(value);
-    };
-
-    var query = parse('a(foo:bar)');
+    const query = parse('a(foo:bar)');
 
     stringSerializer.fromQuery(query).should.be.equal('a(BAR)');
 
     delete valueConverters.foo;
   });
 
-  it("should use the convertToRqlValue() method if available", function()
+  it("should use the convertToRqlValue() method if available", () =>
   {
-    function Foo(value)
+    class Foo
     {
-      this.value = value;
+      constructor(value)
+      {
+        this.value = value;
+      }
+
+      convertToRqlValue(encodeString)
+      {
+        return `foo:${encodeString(this.value)}`;
+      }
     }
 
-    Foo.prototype.convertToRqlValue = function(encodeString)
-    {
-      return 'foo:' + encodeString(this.value);
-    };
+    valueConverters.foo = value => new Foo(value);
 
-    valueConverters.foo = function(value)
-    {
-      return new Foo(value);
-    };
-
-    var query = parse('a(foo:bar)');
+    const query = parse('a(foo:bar)');
 
     stringSerializer.fromQuery(query).should.be.equal('a(foo:bar)');
 
     delete valueConverters.foo;
   });
 
-  it("should double encode if so specified", function()
+  it("should double encode if so specified", () =>
   {
-    var tests = {
+    const tests = {
       'a=hello%20world': 'a=hello%2520world',
       're:%5Efoo%2Bba%28r%7Cz%29%24': 're:%255Efoo%252Bba%2528r%257Cz%2529%2524',
       'a(glob:*foo%3Fbar*)': 'a(re:%252Ffoo.%253Fbar%252Fi)'
     };
 
-    Object.keys(tests).forEach(function(input)
+    Object.keys(tests).forEach(input =>
     {
-      var actual = stringSerializer.fromQuery(parse(input), {doubleEncode: true});
-      var expected = tests[input];
+      const actual = stringSerializer.fromQuery(parse(input), {doubleEncode: true});
+      const expected = tests[input];
 
       actual.should.be.equal(expected);
     });

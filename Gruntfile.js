@@ -1,15 +1,15 @@
 /*global module:false*/
 
-module.exports = function(grunt)
+module.exports = grunt =>
 {
   'use strict';
 
-  var buildDir = './build/';
+  const buildDir = './build/';
 
   grunt.initConfig({
     pkg: grunt.file.readJSON('package.json'),
     clean: {
-      amd: [buildDir + 'lib-amd'],
+      amd: [`${buildDir}lib-amd`],
       all: buildDir
     },
     simplemocha: {
